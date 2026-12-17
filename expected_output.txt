@@ -79,7 +79,7 @@ Total non-zero: 133680
   Solution number  16:     81
 
 ======================================================================
-RESULT 3: COMPARISON WITH TABLE 2 OF THE PAPER (label SolnDist)
+RESULT 3: COMPARISON WITH THE PAPER'S TABLE OF SOLUTION NUMBERS
 ======================================================================
  Sol#    Paper   BruteF    Graph  Paper=BF  Paper=Gr
 ----- -------- -------- -------- --------- ---------
@@ -102,10 +102,10 @@ RESULT 5: THE ZERO-EDGE TREE CASES (k = 0)
 ======================================================================
 A tree component with no edges is a single vertex, occupied by the target
 Ba itself. These cases contribute the factor k+1 = 1 and are the easiest to
-overlook, so they are checked here explicitly against the paper's lemmas.
+overlook, so they are checked here explicitly against the paper's formula.
 
 --- Three components, tree with k=0 ---
-Paper's three-component lemma (label wTarget3components):
+The paper's formula (three components):
 solution number = 4(k+1), so 4 when k=0.
 Collections found: 1728
 Edge distributions: (0, 2, 5): 1104, (0, 3, 4): 624
@@ -115,7 +115,7 @@ Example: ('Ac', 'Ad', 'Ae', 'Cb', 'Cd', 'Cf', 'Db', 'Ba')
   Components (vertices, edges, is_tree): [(5, 5, False), (2, 2, False), (1, 0, True)]
 
 --- Four components, tree with k=1, distribution (1,2,2,2) ---
-Paper's four-component lemma (label wTfourcomponents):
+The paper's formula (four components):
 solution number = 8(k+1), so 16 when k=1.
 Collections found: 8
 Prime-product brute force gives: {16}
@@ -124,7 +124,7 @@ Example: ('Ac', 'Ad', 'Ae', 'Af', 'Cb', 'Db', 'Eb', 'Ba')
   Components (vertices, edges, is_tree): [(2, 2, False), (2, 2, False), (2, 1, True), (2, 2, False)]
 
 --- Four components, tree with k=0, distribution (0,2,2,3) ---
-Paper's four-component lemma (label wTfourcomponents):
+The paper's formula (four components):
 solution number = 8(k+1), so 8 when k=0.
 Structure: Ba sits on the isolated vertex (1 way); two 2-cycles and one
 3-edge unicyclic component each contribute a factor of 2, giving 1*2*2*2 = 8.
@@ -142,7 +142,7 @@ Total: 32
     sol=16, trees=1: 8 collections
 
 CONSISTENCY CHECK:
-  Table 2 of the paper == brute-force distribution? True
+  The paper's table == brute-force distribution? True
 
 THE 133,680 SOLVABLE COLLECTIONS BY THE SHAPE OF G_W:
   Ba not in W, n=1: 62472
@@ -162,7 +162,7 @@ THE 133,680 SOLVABLE COLLECTIONS BY THE SHAPE OF G_W:
   Ba in W, n=3, k=3: 72
   Ba in W, n=4, k=0: 24
   Ba in W, n=4, k=1: 8
-  17 counts, as expected; summed by solution number they give Table 2: PASS
+  17 counts, as expected; summed by solution number they give the table: PASS
 
 ======================================================================
 METHOD C (C1, C2: from the face colorings) AND FURTHER COUNTS FOR Ba (D1, D2)
@@ -173,7 +173,7 @@ C1. 720 colorings / 24 rotations = 30 cubes; their corner-number sets equal the
     the mirror cubes, also among the 30. The Conway names are checked only against
     the row, column and mirror structure of the tableau, above.)
 C2. For each of the 30 targets: 21 usable cubes, and the distribution of solution
-    numbers equals Table 2; over the collections containing the target it equals
+    numbers equals the table; over the collections containing the target it equals
     the distribution methods A and B give over the collections containing Ba; of
     its 81 collections with solution number 16, 1 avoids the target and 80 contain
     it: PASS (all 30 targets).
@@ -191,14 +191,14 @@ FINAL SUMMARY
    4 pairs of parallel edges, bipartite=True,
    every vertex of degree 5. Asserted above.
 
-2. Table 2 of the paper (label SolnDist): reproduced on all 7 solution numbers?
+2. The paper's table of solution numbers: reproduced on all 7 solution numbers?
    True. Total solvable collections = 133,680.
 
-3. The four-component lemma (label wTfourcomponents), solution number 8(k+1):
+3. The paper's formula (four components), solution number 8(k+1):
    - k=0, distribution (0,2,2,3): 24 collections, all sol=8.
    - k=1, distribution (1,2,2,2): 8 collections, all sol=16.
 
-4. The three-component lemma (label wTarget3components), solution number 4(k+1):
+4. The paper's formula (three components), solution number 4(k+1):
    - k=0, distribution (0,a,7-a), a in {2,3}: 1,728 collections, all sol=4.
 
 5. CROSS-VALIDATION: graph-theoretic formulas vs the prime-product algorithm of
@@ -210,7 +210,7 @@ FINAL SUMMARY
      as sets of corner numbers (the Conway names are checked only against the
      tableau's rows, columns and mirror cubes, and the reading direction of
      corner numbers is not checked);
-   - C2: all 30 targets give the distribution of Table 2, also over the
+   - C2: all 30 targets give the distribution of the table, also over the
      collections containing the target (as methods A and B give for Ba), and
      for each, 1 of its 81 collections with solution number 16 avoids the
      target and 80 contain it (the 1 + 80 split).

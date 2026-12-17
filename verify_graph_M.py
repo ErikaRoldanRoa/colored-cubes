@@ -10,7 +10,7 @@ and numerical claims by enumerating all C(21,8) = 203,490 collections of eight
 cubes drawn from the 21 cubes usable for Ba, and computing each collection's
 solution number by two methods that share only their input data:
 
-  A. the graph-theoretic formulas of the paper's two main theorems, applied to
+  A. the graph-theoretic formulas of the paper (with and without the target), applied to
      the component structure of the subgraph G_W of the graph M; and
   B. the prime-product algorithm of arXiv:2407.13208 (Section 7), reimplemented,
      which counts placements directly and uses none of the paper's graph theory.
@@ -18,14 +18,14 @@ solution number by two methods that share only their input data:
 It reports:
   1. the structure of M -- asserted, not merely printed;
   2. the distribution of solution numbers over the 133,680 solvable collections,
-     compared against Table 2 of the paper (label SolnDist);
+     compared against the paper's table of solution numbers;
   3. the same 133,680 collections by the shape of G_W: its number n of
      components and, when Ba is in the collection, the number k of edges of its
      tree component; the 17 counts are compared with the expected ones, and,
-     summed by solution number, they must give Table 2;
+     summed by solution number, they must give that table;
   4. agreement between methods A and B across all 203,490 collections;
   5. the two cases where the tree component has no edges (k = 0), which the
-     paper's lemmas cover and which are easy to overlook;
+     paper's formula covers and which are easy to overlook;
   6. method C, which does not use the corner-number table: the 30 cubes rebuilt
      from the 720 face colorings and the 24 rotations, compared with the table
      as sets of corner numbers; and, for all 30 targets, the distribution of
@@ -35,7 +35,7 @@ It reports:
      2x2x2 block;
   7. further counts for Ba, which use the table and M and are not part of
      method C (D1, D2 in the output): the 81 collections with solution number 16
-     (1 + 8 + 72, with 72 = 6 x 12), and the corollary's p = 133680/5852925.
+     (1 + 8 + 72, with 72 = 6 x 12), and the probability p = 133680/5852925.
 
 No randomness, no network access, and no dependencies outside the Python
 standard library; every count is exact integer arithmetic, and the printed
@@ -296,7 +296,7 @@ def analyze_subgraph(cube_names, ba_included):
         if n_comp == 1: sol = 8
         elif n_comp == 2: sol = 2*(k_tree+1)
         elif n_comp == 3: sol = 4*(k_tree+1)
-        elif n_comp == 4: sol = 8 * (k_tree + 1)  # Lemma wTfourcomponents: k in {0,1}.
+        elif n_comp == 4: sol = 8 * (k_tree + 1)  # k in {0,1}.
         else: sol = 0
         return (sol, n_comp, comp_details, n_trees, k_tree)
 
@@ -411,7 +411,7 @@ for sn in sorted(dist_graph):
 paper = {2: 93000, 4: 15987, 6: 2664, 8: 19860, 10: 792, 12: 1296, 16: 81}
 
 print("\n" + "="*70)
-print("RESULT 3: COMPARISON WITH TABLE 2 OF THE PAPER (label SolnDist)")
+print("RESULT 3: COMPARISON WITH THE PAPER'S TABLE OF SOLUTION NUMBERS")
 print("="*70)
 print(f"{'Sol#':>5} {'Paper':>8} {'BruteF':>8} {'Graph':>8} {'Paper=BF':>9} {'Paper=Gr':>9}")
 print(f"{'-'*5} {'-'*8} {'-'*8} {'-'*8} {'-'*9} {'-'*9}")
@@ -451,10 +451,10 @@ print("RESULT 5: THE ZERO-EDGE TREE CASES (k = 0)")
 print("="*70)
 print("A tree component with no edges is a single vertex, occupied by the target")
 print("Ba itself. These cases contribute the factor k+1 = 1 and are the easiest to")
-print("overlook, so they are checked here explicitly against the paper's lemmas.")
+print("overlook, so they are checked here explicitly against the paper's formula.")
 
 print("\n--- Three components, tree with k=0 ---")
-print("Paper's three-component lemma (label wTarget3components):")
+print("The paper's formula (three components):")
 print("solution number = 4(k+1), so 4 when k=0.")
 print(f"Collections found: {len(cases_3comp_k0)}")
 check(len(cases_3comp_k0) == 1728,
@@ -469,12 +469,12 @@ print("Edge distributions: " + ", ".join(f"{d}: {n}" for d, n in sorted(_dists_3
 print(f"Prime-product brute force gives: {sols_3}")
 ok3 = (sols_3 == {4})
 print(f"Agrees with 4(0+1) = 4 on every collection? {ok3}")
-check(ok3, f"the three-component lemma does not hold at k=0: brute force gives {sols_3}, expected 4")
+check(ok3, f"the formula for three components does not hold at k=0: brute force gives {sols_3}, expected 4")
 print(f"Example: {cases_3comp_k0[0][0]}")
 print(f"  Components (vertices, edges, is_tree): {cases_3comp_k0[0][2]}")
 
 print("\n--- Four components, tree with k=1, distribution (1,2,2,2) ---")
-print("Paper's four-component lemma (label wTfourcomponents):")
+print("The paper's formula (four components):")
 print("solution number = 8(k+1), so 16 when k=1.")
 print(f"Collections found: {len(cases_4comp_1222)}")
 check(len(cases_4comp_1222) == 8,
@@ -483,12 +483,12 @@ sols_1222 = set(s for _, s, _ in cases_4comp_1222)
 print(f"Prime-product brute force gives: {sols_1222}")
 ok1222 = (sols_1222 == {16})
 print(f"Agrees with 8(1+1) = 16 on every collection? {ok1222}")
-check(ok1222, f"the four-component lemma does not hold at k=1: brute force gives {sols_1222}, expected 16")
+check(ok1222, f"the formula for four components does not hold at k=1: brute force gives {sols_1222}, expected 16")
 print(f"Example: {cases_4comp_1222[0][0]}")
 print(f"  Components (vertices, edges, is_tree): {cases_4comp_1222[0][2]}")
 
 print("\n--- Four components, tree with k=0, distribution (0,2,2,3) ---")
-print("Paper's four-component lemma (label wTfourcomponents):")
+print("The paper's formula (four components):")
 print("solution number = 8(k+1), so 8 when k=0.")
 print("Structure: Ba sits on the isolated vertex (1 way); two 2-cycles and one")
 print("3-edge unicyclic component each contribute a factor of 2, giving 1*2*2*2 = 8.")
@@ -499,7 +499,7 @@ sols_0223 = set(s for _, s, _ in cases_4comp_0223)
 print(f"Prime-product brute force gives: {sols_0223}")
 ok0223 = (sols_0223 == {8})
 print(f"Agrees with 8(0+1) = 8 on every collection? {ok0223}")
-check(ok0223, f"the four-component lemma does not hold at k=0: brute force gives {sols_0223}, expected 8")
+check(ok0223, f"the formula for four components does not hold at k=0: brute force gives {sols_0223}, expected 8")
 print(f"Example: {cases_4comp_0223[0][0]}")
 print(f"  Components (vertices, edges, is_tree): {cases_4comp_0223[0][2]}")
 
@@ -513,12 +513,12 @@ for ed in sorted(edge_dist_summary):
     for (sol, nt), count in sorted(edge_dist_summary[ed].items()):
         print(f"    sol={sol}, trees={nt}: {count} collections")
 
-# Consistency check: Table 2 of the paper equals the brute-force distribution.
+# Consistency check: the paper's table equals the brute-force distribution.
 print()
 print("CONSISTENCY CHECK:")
 match_direct = all(paper.get(sn,0) == dist_brute.get(sn,0) for sn in all_sns)
-print(f"  Table 2 of the paper == brute-force distribution? {match_direct}")
-check(match_direct, "Table 2 of the paper (label SolnDist) does not match the brute-force distribution")
+print(f"  The paper's table == brute-force distribution? {match_direct}")
+check(match_direct, "the paper's table of solution numbers does not match the brute-force distribution")
 
 # The 133,680 solvable collections by the shape of G_W: its number n of components and,
 # when Ba is in the collection, the number k of edges of its tree component. Expected counts,
@@ -541,8 +541,8 @@ by_value = defaultdict(int)
 for (has, n, k), count in by_shape.items():
     by_value[2**(n-1) * (k+1) if has else 2**n] += count
 check(all(by_value.get(sn, 0) == paper.get(sn, 0) for sn in all_sns) and set(by_value) <= set(all_sns),
-      "the counts by the shape of G_W, summed by solution number, do not give Table 2")
-print(f"  {len(by_shape)} counts, as expected; summed by solution number they give Table 2: PASS")
+      "the counts by the shape of G_W, summed by solution number, do not give the table")
+print(f"  {len(by_shape)} counts, as expected; summed by solution number they give the table: PASS")
 
 # ============================================================
 # 7. METHOD C, AND FURTHER COUNTS FOR Ba
@@ -551,7 +551,7 @@ print(f"  {len(by_shape)} counts, as expected; summed by solution number they gi
 #    2x2x2 block. Nothing in C1 and C2 reads the corner-number table above,
 #    except to compare with it at the end of C1.
 #    D1, D2 (not method C; they use the table, M and the enumeration above): the
-#    counts of the 81 collections with solution number 16, and the corollary.
+#    counts of the 81 collections with solution number 16, and the probability p.
 # ============================================================
 
 print("\n" + "="*70)
@@ -679,7 +679,7 @@ def solution_distribution(target_index):
     return len(usable), dict(dist), dict(with_target)
 
 # For every target, the distribution over the collections that contain it must also equal
-# the one methods A and B give for Ba, which links method C to them beyond Table 2.
+# the one methods A and B give for Ba, which links method C to them beyond the table.
 _with_ba = dict(dist_brute_with_ba)
 _bad_targets = []
 _solved = set()
@@ -691,11 +691,11 @@ for _t in range(len(REBUILT)):
     else:
         _bad_targets.append((_t, _nu, _d, _w))
 check(not _bad_targets,
-      f"{len(_bad_targets)} target(s) do not reproduce Table 2 and the 1 + 80 split, "
+      f"{len(_bad_targets)} target(s) do not reproduce the table and the 1 + 80 split, "
       f"first: {_bad_targets[:1]}")
 check(len(_solved) == 30, f"expected 30 distinct targets solved, got {len(_solved)}")
 print("C2. For each of the 30 targets: 21 usable cubes, and the distribution of solution")
-print("    numbers equals Table 2; over the collections containing the target it equals")
+print("    numbers equals the table; over the collections containing the target it equals")
 print("    the distribution methods A and B give over the collections containing Ba; of")
 print("    its 81 collections with solution number 16, 1 avoids the target and 80 contain")
 print("    it: PASS (all 30 targets).")
@@ -738,10 +738,10 @@ print(f"    diagonal pairs {', '.join('/'.join(p) for p in diagonal_pairs)}) + 8
 print("    three components; 72 = 6 x 12 (two diagonal pairs, then a spanning path of")
 print("    three cubes), and these are exactly the 72 found: PASS.")
 
-# --- D2. The corollary ----------------------------------------------------------
+# --- D2. The probability p ----------------------------------------------------------
 p_build = Fraction(sum(paper.values()), comb(30, 8))
 check(sum(paper.values()) == 133680 and comb(30, 8) == 5852925,
-      "the corollary uses 133,680 solvable collections out of C(30,8) = 5,852,925")
+      "the probability p uses 133,680 solvable collections out of C(30,8) = 5,852,925")
 check(round(p_build, 4) == Fraction(228, 10000), f"p = {p_build} does not round to 0.0228")
 print(f"D2. p = 133680/5852925 = {p_build} = {float(p_build):.6f}, about 0.0228: PASS.")
 
@@ -755,14 +755,14 @@ print(f"""
    {n_parallel_pairs} pairs of parallel edges, bipartite={is_bip},
    every vertex of degree {min(degree.values())}. Asserted above.
 
-2. Table 2 of the paper (label SolnDist): reproduced on all {len(paper)} solution numbers?
+2. The paper's table of solution numbers: reproduced on all {len(paper)} solution numbers?
    {_table_ok}. Total solvable collections = {nonzero_brute:,}.
 
-3. The four-component lemma (label wTfourcomponents), solution number 8(k+1):
+3. The paper's formula (four components), solution number 8(k+1):
    - k=0, distribution (0,2,2,3): {len(cases_4comp_0223):,} collections, all sol=8.
    - k=1, distribution (1,2,2,2): {len(cases_4comp_1222):,} collections, all sol=16.
 
-4. The three-component lemma (label wTarget3components), solution number 4(k+1):
+4. The paper's formula (three components), solution number 4(k+1):
    - k=0, distribution (0,a,7-a), a in {{2,3}}: {len(cases_3comp_k0):,} collections, all sol=4.
 
 5. CROSS-VALIDATION: graph-theoretic formulas vs the prime-product algorithm of
@@ -774,7 +774,7 @@ print(f"""
      as sets of corner numbers (the Conway names are checked only against the
      tableau's rows, columns and mirror cubes, and the reading direction of
      corner numbers is not checked);
-   - C2: all 30 targets give the distribution of Table 2, also over the
+   - C2: all 30 targets give the distribution of the table, also over the
      collections containing the target (as methods A and B give for Ba), and
      for each, 1 of its 81 collections with solution number 16 avoids the
      target and 80 contain it (the 1 + 80 split).

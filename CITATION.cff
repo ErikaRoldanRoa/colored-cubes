@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper, and this repository with the commit you ran."
+title: "Colored Cubes: verification code for Solution Numbers for Eight Blocks to Madness, Part 1"
+type: software
+authors:
+  - family-names: "Johnson"
+    given-names: "Inga"
+    affiliation: "Department of Mathematics, Willamette University"
+  - family-names: "Roldán"
+    given-names: "Érika"
+    affiliation: "Max Planck Institute for Mathematics in the Sciences, Leipzig; ScaDS.AI, Leipzig University; Section de mathématiques, Université de Genève"
+repository-code: "https://github.com/ErikaRoldanRoa/colored-cubes"
+preferred-citation:
+  type: generic
+  title: "Solution Numbers for Eight Blocks to Madness Puzzle"
+  authors:
+    - family-names: "Johnson"
+      given-names: "Inga"
+    - family-names: "Roldán"
+      given-names: "Érika"
+  year: 2024
+  notes: "Preprint, arXiv:2407.13208"
+  url: "https://arxiv.org/abs/2407.13208"

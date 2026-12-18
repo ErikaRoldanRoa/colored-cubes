@@ -19,3 +19,5 @@
 5. Two collections of sixteen cubes of dimension 4
    without the target: 82,944 solutions
    with the target: 138,240 solutions
+6. A set of 24 cubes of dimension 4 that can build all 210 cubes
+   all 210 targets can be built; without any one of the 24 cubes, some target cannot

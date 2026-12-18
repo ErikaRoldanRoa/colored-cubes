@@ -22,12 +22,16 @@ What is computed, and how:
      squares is tried (fewer cannot fill four corners);
   5. two collections of sixteen cubes of dimension 4 with many solutions, one without the target
      and one with it: their solutions are counted. They were found by a random search, so nothing
-     here proves that they are the largest.
+     here proves that they are the largest;
+  6. a set of 24 cubes of dimension 4 that can build all 210 cubes: for every target, each of its
+     sixteen corners gets its own cube of the set that can fill it, and without any one of the 24
+     cubes some target cannot be built. The set was found by a random search, so nothing here
+     proves that fewer cubes cannot do it.
 
 A painted cube is written as 2d numbers: colors 1 and 2 of the target are on its two facets of the
 first direction, 3 and 4 on those of the second, and so on.
 
-    python3 higher_dimensions.py                    counts 1 to 5 (about a second, standard library only)
+    python3 higher_dimensions.py                    counts 1 to 6 (about a second, standard library only)
     python3 higher_dimensions.py --search RUNS SEED the random search of 5 (about ten seconds for each run)
 """
 import itertools
@@ -178,6 +182,23 @@ def placements(masks, size):
     return filled_sets(masks).get((1 << size) - 1, 0)
 
 
+def can_build(masks, size):
+    """Can every corner get its own cube? masks[j]: the corners that cube j can fill. A corner that
+    finds no free cube takes one whose corner can move on to another cube (augmenting paths)."""
+    holder = {}
+
+    def place(v, seen):
+        for j, m in enumerate(masks):
+            if m >> v & 1 and j not in seen:
+                seen.add(j)
+                if j not in holder or place(holder[j], seen):
+                    holder[j] = v
+                    return True
+        return False
+
+    return all(place(v, set()) for v in range(size))
+
+
 def search(mask, with_target, rng, steps=1500):
     """Random search for a collection with many solutions: again and again, take one cube out and
     choose its replacement, the more solutions the likelier, and more and more strictly so."""
@@ -206,6 +227,9 @@ WITHOUT_TARGET = """13254687 13264578 13274856 13284765 14253678 14263587 142738
                     15234687 15243678 16234578 16243587 17234856 17243865 18234765 18243756"""
 WITH_TARGET = """12345678 12354867 13254687 13264578 14253678 14263587 15234687 15243678
                  15273468 15283476 16234578 16243587 16273485 16283457 17253468 18263457"""
+EVERY_TARGET = """12345876 12354678 13245678 13274658 13274856 14263578 14263857 14273856
+                  14283657 15234687 15263847 15283467 15283476 16234758 16234875 16243785
+                  16253748 16253874 17243568 17243586 17253468 18234675 18263754 18273645"""
 
 
 def main():
@@ -261,6 +285,21 @@ def main():
         check(len(set(w)) == 16 and (name[target] in w) == (word == "with"), "sixteen different cubes")
         masks = [sum(1 << k for k in filled[cubes.index(c)]) for c in w]
         print(f"   {word} the target: {placements(masks, 16):,} solutions")
+
+    print("6. A set of 24 cubes of dimension 4 that can build all 210 cubes")
+    chosen = [name[tuple(map(int, c))] for c in EVERY_TARGET.split()]
+    check(len(set(chosen)) == 24, "twenty-four different cubes")
+    V = corners(4)
+    # the colors that each cube, turned in every way, shows at each corner
+    shows = [{(v, tuple(t[2 * i + v[i]] for i in range(4))) for t in (turn(c, r) for r in rots) for v in V}
+             for c in chosen]
+    masks = {t: [sum(1 << k for k, v in enumerate(V) if (v, tuple(t[2 * i + v[i]] for i in range(4))) in s)
+                 for s in shows] for t in cubes}
+    check(masks[target] == [sum(1 << k for k in filled[cubes.index(c)]) for c in chosen], "the corners of 1")
+    check(all(can_build(m, 16) for m in masks.values()), "every target can be built")
+    needed = [any(not can_build(m[:j] + m[j + 1:], 16) for m in masks.values()) for j in range(24)]
+    check(all(needed), "every cube of the set is needed")
+    print(f"   all {len(masks)} targets can be built; without any one of the 24 cubes, some target cannot")
 
 
 def check(ok, what):

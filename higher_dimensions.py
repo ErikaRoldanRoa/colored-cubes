@@ -25,14 +25,15 @@ What is computed, and how:
      here proves that they are the largest;
   6. a set of 24 cubes of dimension 4 that can build all 210 cubes: for every target, each of its
      sixteen corners gets its own cube of the set that can fill it, and without any one of the 24
-     cubes some target cannot be built. The set was found by a random search, so nothing here
-     proves that fewer cubes cannot do it.
+     cubes some target cannot be built. The set was found by the random search of --sets, with
+     4 36984 11, so nothing here proves that fewer cubes cannot do it.
 
 A painted cube is written as 2d numbers: colors 1 and 2 of the target are on its two facets of the
 first direction, 3 and 4 on those of the second, and so on.
 
     python3 higher_dimensions.py                    counts 1 to 6 (about a second, standard library only)
     python3 higher_dimensions.py --search RUNS SEED the random search of 5 (about ten seconds for each run)
+    python3 higher_dimensions.py --sets D ROUNDS SEED the random search of 6 in dimension D (4 36984 11: four minutes)
 """
 import itertools
 import math
@@ -199,6 +200,99 @@ def can_build(masks, size):
     return all(place(v, set()) for v in range(size))
 
 
+def every_target_masks(d):
+    """For every target t and every cube c: the corners of t that c can fill, as a bit mask. They come
+    from the corners of the target 1 2 ... 2d by renaming the colors, so that t becomes that target."""
+    cubes, name = painted_cubes(d)
+    rots, standard = rotations(d), tuple(range(1, 2 * d + 1))
+    index = {c: k for k, c in enumerate(cubes)}
+    base = [sum(1 << v for v in fits(c, standard, rots)) for c in cubes]
+    masks = []
+    for t in cubes:
+        rename = {t[i]: i + 1 for i in range(2 * d)}
+        masks.append([base[index[name[tuple(rename[x] for x in c)]]] for c in cubes])
+    return cubes, masks
+
+
+class Builder:
+    """A set of cubes, and for every target a choice of a different cube of the set for each corner
+    (a matching), kept up to date when a cube is taken out (augmenting paths)."""
+
+    def __init__(self, masks, n, chosen):
+        self.can = [[[c for c in range(len(m)) if m[c] >> v & 1] for v in range(n)] for m in masks]
+        self.inside = [False] * len(masks[0])
+        for c in chosen:
+            self.inside[c] = True
+        self.at = [{} for _ in masks]        # for each target: corner -> cube
+        self.of = [{} for _ in masks]        # for each target: cube -> corner
+        self.builds_all = True
+        for t in range(len(masks)):
+            for v in range(n):
+                if not self.augment(t, v, set()):
+                    self.builds_all = False
+
+    def augment(self, t, v, seen):
+        for c in self.can[t][v]:
+            if self.inside[c] and c not in seen:
+                seen.add(c)
+                w = self.of[t].get(c)
+                if w is None or self.augment(t, w, seen):
+                    self.at[t][v] = c
+                    self.of[t][c] = v
+                    return True
+        return False
+
+    def remove(self, c):
+        """Take c out if every target can still be built; otherwise leave everything as it was."""
+        saved = [(t, dict(self.at[t]), dict(self.of[t])) for t in range(len(self.at)) if c in self.of[t]]
+        self.inside[c] = False
+        for t, _, _ in saved:
+            v = self.of[t].pop(c)
+            del self.at[t][v]
+            if not self.augment(t, v, set()):
+                for t2, a, o in saved:
+                    self.at[t2], self.of[t2] = a, o
+                self.inside[c] = True
+                return False
+        return True
+
+    def members(self):
+        return [c for c, x in enumerate(self.inside) if x]
+
+
+def search_sets(d, rounds, seed):
+    """Random search for a small set from which every target can be built: start from all the cubes
+    and take them out one by one in a random order, each time only if every target can still be
+    built; then, round after round, put back one to four cubes from outside and take cubes out again
+    in a random order, going back when the set grew."""
+    cubes, masks = every_target_masks(d)
+    rng, n = random.Random(seed), 2 ** d
+    state = Builder(masks, n, range(len(cubes)))
+    check(state.builds_all, "all the cubes build every target")
+    order = list(range(len(cubes)))
+    rng.shuffle(order)
+    for c in order:
+        state.remove(c)
+    best = state.members()
+    for r in range(1, rounds + 1):
+        now = state.members()
+        outside = [c for c in range(len(cubes)) if not state.inside[c]]
+        for c in rng.sample(outside, min(len(outside), rng.randint(1, 4))):
+            state.inside[c] = True
+        trial = state.members()
+        rng.shuffle(trial)
+        for c in trial:
+            state.remove(c)
+        if len(state.members()) > len(now):           # worse: go back
+            state = Builder(masks, n, now)
+            check(state.builds_all, "the set of the round before builds every target")
+        if len(state.members()) < len(best):
+            best = state.members()
+            print(f"   round {r}: {len(best)} cubes", flush=True)
+    check(Builder(masks, n, best).builds_all, "the set found builds every target")   # again, from scratch
+    return cubes, best
+
+
 def search(mask, with_target, rng, steps=1500):
     """Random search for a collection with many solutions: again and again, take one cube out and
     choose its replacement, the more solutions the likelier, and more and more strictly so."""
@@ -320,5 +414,13 @@ if __name__ == "__main__":
                 found.append((value, " ".join("".join(map(str, cubes[k])) for k in sorted(chosen))))
             print("with" if with_target else "without", "the target:", sorted((v for v, _ in found), reverse=True))
             print("   ", max(found)[1])
+    elif sys.argv[1:2] == ["--sets"]:
+        d, rounds, seed = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
+        cubes, best = search_sets(d, rounds, seed)
+        names = ["".join(map(str, cubes[k])) for k in best]
+        print(f"d = {d}, seed {seed}, {rounds} rounds: a set of {len(best)} of the {len(cubes)} cubes builds every target:")
+        print("   ", " ".join(names))
+        if d == 4:
+            print("    this is the set of count 6" if names == EVERY_TARGET.split() else "    another set than that of count 6")
     else:
         main()

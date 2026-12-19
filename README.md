@@ -58,7 +58,8 @@ usable for $\mathrm{Ba}$: the 20 above together with $\mathrm{Ba}$ itself. ($\bi
 
 **Scope.** This repository covers the paper above only. The table lists what `verify_graph_M.py`
 checks; what `higher_dimensions.py` counts is said at the head of that file. The repository does not
-cover the companion work on universal sets and buildability distributions.
+cover the companion work on universal sets for the cube sets $C_{3,n}$ and on buildability
+distributions.
 
 **Where the cube data comes from.** The table of the 30 cubes in `verify_graph_M.py` (each cube's
 Conway name and its eight corner numbers) is taken from the authors' dataset: `C36.csv` in
@@ -86,14 +87,20 @@ python3 higher_dimensions.py
 ```
 
 Standard library only (no NumPy, no NetworkX), no network access, no randomness (but for the optional
-`--search` of `higher_dimensions.py`, which takes its seed from the command line). Tested with
-Python 3.9.6 and 3.11.5; the first program runs in about half a minute on a laptop, the second in
-about a second.
+`--search` and `--sets` of `higher_dimensions.py`, which take their seed from the command line).
+Tested with Python 3.9.6 and 3.11.5; the first program runs in about half a minute on a laptop, the
+second in about a second.
 
-Every check is a hard gate: a failure aborts the run with `VERIFICATION FAILED: …` and a non-zero
-exit status. A failure on an unmodified copy means the script and the paper disagree somewhere;
-please report it (see below). (The gates are ordinary conditionals, not `assert`, so they are not
-removed by `python3 -O`.)
+The 24 cubes of dimension 4 that count 6 of `higher_dimensions.py` checks were found by its random
+search: `python3 higher_dimensions.py --sets 4 36984 11` repeats that search (about four minutes) and
+ends with the same set. `--sets 3 3000 1` finds, in about a second, a set of 12 cubes of dimension 3,
+the smallest possible, as Haraguchi proved (*Discrete Mathematics*, 2016). Nothing proves that 24 is
+the smallest in dimension 4.
+
+Every check is a hard gate: a failure aborts the run with `VERIFICATION FAILED: …` (`CHECK FAILED: …`
+in `higher_dimensions.py`) and a non-zero exit status. A failure on an unmodified copy means the
+script and the paper disagree somewhere; please report it (see below). (The gates are ordinary
+conditionals, not `assert`, so they are not removed by `python3 -O`.)
 
 The printed output is the same, byte for byte, on every run, under Python 3.9 and 3.11 and
 whatever the hash seed or locale; a copy of each output is in the repository:
@@ -181,7 +188,7 @@ dependency-free re-derivation of the claims in the paper above.
 ijohnson@willamette.edu
 
 **Érika Roldán**, Max Planck Institute for Mathematics in the Sciences, Leipzig ·
-ScaDS.AI, Leipzig University · Section de mathématiques, Université de Genève ·
+ScaDS.AI, Leipzig University · Université de Genève ·
 roldan@mis.mpg.de · [erikaroldan.net](https://erikaroldan.net)
 
 Authors listed alphabetically; equal contribution throughout.
